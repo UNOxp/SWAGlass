@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Линза SWAGlass</title>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      color: #202b42;
+      background: #f0f3f8;
+      font: 1rem/1.55 system-ui, sans-serif;
+    }
+
+    main {
+      max-width: 52rem;
+      margin: clamp(2rem, 9vh, 6rem) auto;
+      padding: 0 1rem;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(1.8rem, 5vw, 3.25rem);
+      letter-spacing: -.05em;
+    }
+
+    p { margin: .25rem 0 1.25rem; }
+
+    .scene {
+      height: clamp(13rem, 46vh, 25rem);
+      overflow: hidden;
+      border: 1px solid #cbd4e4;
+      border-radius: 1.5rem;
+      background: #e3e9f2;
+      box-shadow: 0 1rem 2.75rem #2436601a;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    .control {
+      display: grid;
+      gap: .15rem;
+      max-width: 22rem;
+      margin-top: 1.25rem;
+      font-size: .9rem;
+      font-weight: 600;
+    }
+
+    input { min-height: 2.75rem; margin: 0; accent-color: #444ddb; }
+    input:focus-visible { outline: 2px solid #222b94; outline-offset: 3px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Линза SWAGlass</h1>
+    <p>Ткни на сцену или потяни ползунок. Движение мыши по сцене меняет ракурс.</p>
+    <div class="scene" id="scene">
+      <canvas id="glass" aria-hidden="true"></canvas>
+    </div>
+    <label class="control">
+      Положение линзы
+      <input id="position" type="range" min="0" max="100" value="52">
+    </label>
+  </main>
+
+  <script src="../../web/optics.js"></script>
+  <script>
+    const stage = document.querySelector('#scene');
+    const position = document.querySelector('#position');
+    const optics = new window.GlassOptics(document.querySelector('#glass'));
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let pitch = 0;
+    let roll = 0;
+    let pending = false;
+
+    function getLensWidth(width) {
+      return Math.min(width * .40, 222);
+    }
+
+    function draw() {
+      pending = false;
+      // Frame geometry uses CSS pixels. The renderer scales the canvas backing store.
+      const width = stage.clientWidth;
+      const height = stage.clientHeight;
+      const lensWidth = getLensWidth(width);
+      const lensHeight = Math.min(lensWidth * .53, 108);
+      const travel = width - lensWidth - 28;
+
+      optics.draw({
+        width,
+        height,
+        paintScene: true,
+        background: ['#f7f9fd', '#dce5f3'],
+        grid: { step: 23, color: '#526b91', opacity: .22 },
+        // The grid and track become the texture sampled inside the glass.
+        tracks: [{
+          x: 18,
+          y: height / 2 - 13,
+          width: width - 36,
+          height: 26,
+          stops: [[0, '#24bfb4'], [.36, '#4468ee'], [.66, '#b54adf'], [1, '#fb806c']]
+        }],
+        lenses: [{
+          x: 14 + travel * Number(position.value) / 100,
+          y: (height - lensHeight) / 2,
+          width: lensWidth,
+          height: lensHeight,
+          tint: '#817aff'
+        }],
+        thickness: .72,
+        light: .78,
+        pitch,
+        roll
+      });
+    }
+
+    function queueDraw() {
+      if (!pending) {
+        pending = true;
+        requestAnimationFrame(draw);
+      }
+    }
+
+    stage.addEventListener('pointermove', (event) => {
+      if (event.pointerType === 'touch' || reduceMotion.matches) return;
+      const bounds = stage.getBoundingClientRect();
+      pitch = ((event.clientY - bounds.top) / bounds.height - .5) * 60;
+      roll = ((event.clientX - bounds.left) / bounds.width - .5) * 60;
+      queueDraw();
+    });
+
+    stage.addEventListener('pointerleave', () => {
+      pitch = 0;
+      roll = 0;
+      queueDraw();
+    });
+
+    stage.addEventListener('click', (event) => {
+      const bounds = stage.getBoundingClientRect();
+      const width = stage.clientWidth;
+      const lensWidth = getLensWidth(width);
+      const firstCenter = 14 + lensWidth / 2;
+      const x = event.clientX - bounds.left - stage.clientLeft;
+      position.value = 100 * (x - firstCenter) / (width - firstCenter * 2);
+      queueDraw();
+    });
+
+    position.addEventListener('input', queueDraw);
+    window.addEventListener('resize', queueDraw);
+    queueDraw();
+  </script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#eef0f3">
+  <title>SWAGlass</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="app">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <div>
+          <h1>SWAGlass</h1>
+          <p>Стеклянная песочница</p>
+        </div>
+      </div>
+      <div class="actions">
+        <button type="button" id="motion" class="soft-button" aria-pressed="true" title="Управление наклоном">
+          <span class="motion-dot" aria-hidden="true"></span><span id="motion-label">Мышь</span>
+        </button>
+        <button type="button" id="center" class="soft-button" title="Выровнять сцену и откалибровать наклон">
+          <span class="center-icon" aria-hidden="true"></span><span>Центр</span>
+        </button>
+      </div>
+    </header>
+
+    <div class="workbench">
+      <section class="viewport" aria-label="Интерактивная сцена">
+        <span class="viewport-top corner-glyph" aria-hidden="true">+</span>
+        <div id="plane" class="plane">
+          <canvas id="optics" aria-hidden="true"></canvas>
+          <div id="orbit" class="orbit" tabindex="0" role="group" aria-label="Наклон сцены" aria-describedby="orbit-hint"></div>
+          <i class="origin" id="origin-a"></i><i class="origin" id="origin-b"></i><i class="origin" id="origin-c"></i><i class="origin" id="origin-d"></i>
+
+          <label class="scene-label" id="thickness-label" for="thickness">Толщина стекла</label>
+          <input id="thickness" class="slider" type="range" min="0" max="100" value="66">
+          <label class="scene-label" id="hue-label" for="hue">Спектр</label>
+          <input id="hue" class="slider" type="range" min="0" max="100" value="37">
+
+          <div id="shapes" class="shapes" role="group" aria-label="Форма линзы">
+            <button type="button" data-shape="circle" data-title="Круг" aria-label="Круглая линза" aria-pressed="false"><span class="shape-circle"></span></button>
+            <button type="button" data-shape="square" data-title="Квадрат" aria-label="Квадратная линза" aria-pressed="false"><span class="shape-square"></span></button>
+            <button type="button" data-shape="capsule" data-title="Капсула" aria-label="Линза в форме капсулы" aria-pressed="true"><span class="shape-capsule"></span></button>
+          </div>
+
+          <button type="button" id="add" class="clear-button" aria-label="Добавить пузырёк" title="Добавить пузырёк"><span class="plus-icon"></span></button>
+          <span id="add-label" class="scene-label under-label" aria-hidden="true">Пузырёк</span>
+          <button type="button" id="light" class="clear-button" role="switch" aria-checked="true" aria-label="Подсветка" title="Включить или выключить подсветку"></button>
+          <span id="light-label" class="scene-label under-label" aria-hidden="true">Подсветка</span>
+          <button type="button" id="specimen" class="clear-button specimen" aria-label="Линза, перемещается перетаскиванием или стрелками" title="Потяни линзу"></button>
+          <span id="specimen-label" class="scene-label under-label specimen-label" aria-hidden="true">Линза</span>
+          <div id="bubbles"></div>
+        </div>
+        <div class="viewport-bottom">
+          <span class="corner-glyph" aria-hidden="true">+</span>
+          <span id="orbit-hint" class="orbit-hint">Потяни фон, чтобы наклонить сцену</span>
+        </div>
+      </section>
+
+      <aside class="inspector" aria-label="Параметры сцены">
+        <div class="inspector-head">
+          <h2>Параметры</h2>
+          <button id="reset" type="button" class="reset" title="Сбросить настройки, наклон и пузырьки">Сброс</button>
+        </div>
+        <dl class="readouts">
+          <div><dt>Форма</dt><dd id="shape-value">Капсула</dd></div>
+          <div><dt>Толщина</dt><dd><output id="thickness-value" for="thickness">66%</output></dd></div>
+          <div><dt>Спектр</dt><dd><span id="hue-swatch" class="swatch" aria-hidden="true"></span><output id="hue-value" for="hue">37%</output></dd></div>
+          <div><dt>Подсветка</dt><dd id="light-value">Вкл.</dd></div>
+        </dl>
+
+        <section class="attitude" aria-label="Угол наклона">
+          <h3>Угол наклона</h3>
+          <div class="attitude-body">
+            <div class="target" aria-hidden="true"><span class="target-ring"></span><span id="target-dot" class="target-dot"></span></div>
+            <dl class="angles">
+              <div><dt>X</dt><dd id="pitch">+00°</dd></div>
+              <div><dt>Y</dt><dd id="roll">+00°</dd></div>
+            </dl>
+          </div>
+        </section>
+        <div class="status"><span class="status-dot" aria-hidden="true"></span><span id="status">Управление мышью</span></div>
+      </aside>
+    </div>
+  </main>
+  <script src="optics.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
